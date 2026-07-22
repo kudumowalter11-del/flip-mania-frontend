@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flip Mania</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="rift rift-one"></span>
+    <span class="rift rift-two"></span>
+    <span class="rift rift-three"></span>
+  </div>
+
+  <main id="landing" class="landing screen active">
+    <div class="particle-field" id="landingParticles" aria-hidden="true"></div>
+    <div class="landing-portal" aria-hidden="true">
+      <img src="assets/portal.png" alt="">
+    </div>
+    <section class="landing-content">
+      <img class="main-logo" src="assets/logo.png" alt="Flip Mania">
+      <p class="tagline">Escape the Obsidian Dimension</p>
+      <div class="landing-actions">
+        <button class="btn primary" id="playBtn">Play</button>
+        <button class="btn ghost" data-open-modal="onlineModal">Play Online</button>
+        <button class="btn ghost" data-open-modal="rulesModal">Rules</button>
+        <button class="btn ghost" data-open-modal="settingsModal">Settings</button>
+      </div>
+    </section>
+  </main>
+
+  <main id="gameScreen" class="game-screen screen">
+    <div class="magic-particles" id="gameParticles" aria-hidden="true"></div>
+    <div class="key-respawn-notice" id="keyRespawnNotice" aria-live="polite"></div>
+    <div class="host-banner" id="hostBanner" aria-live="polite"></div>
+    <div class="host-subtitles" id="hostSubtitles" aria-live="off"></div>
+
+    <header class="topbar">
+      <img class="top-logo" src="assets/logo.png" alt="Flip Mania">
+      <div class="turn-banner">
+        <span>Current Turn</span>
+        <strong id="currentPlayer">Player 1</strong>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="newGameBtn" title="New game" aria-label="New game">New</button>
+        <button class="icon-btn" data-open-modal="rulesModal" title="Rules" aria-label="Rules">Rules</button>
+      </div>
+    </header>
+
+    <section class="game-layout">
+      <aside class="hud panel">
+        <div class="hud-section">
+          <h2>Players</h2>
+          <div id="playerStats" class="player-stats"></div>
+        </div>
+
+        <div class="hud-section dice-section">
+          <h2>Dice</h2>
+          <div class="dice-row" aria-live="polite">
+            <div class="die" id="dieOne">1</div>
+            <div class="die" id="dieTwo">1</div>
+          </div>
+          <p class="dice-total" id="diceTotal">Roll to begin</p>
+          <button class="btn primary wide" id="rollBtn">Roll Dice</button>
+        </div>
+
+        <div class="hud-section">
+          <h2>Game Log</h2>
+          <ol class="game-log" id="gameLog"></ol>
+        </div>
+      </aside>
+
+      <section class="board-stage" aria-label="Flip Mania board">
+        <div class="board-wrap" id="boardWrap">
+          <img class="board-img" src="assets/board.png" alt="Flip Mania board">
+          <div id="spaceLayer" class="space-layer" aria-hidden="true"></div>
+          <div id="tokenLayer" class="token-layer" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <aside class="side-panel panel">
+        <div class="hud-section">
+          <h2>Objective</h2>
+          <p>Collect 3 ancient keys, then reach the portal space to escape.</p>
+        </div>
+        <div class="hud-section">
+          <h2>Space Effects</h2>
+          <ul class="legend">
+            <li><span class="dot key-dot"></span>Key spaces grant keys.</li>
+            <li><span class="dot zammer-dot"></span>Zammer spaces draw cards.</li>
+            <li><span class="dot dungeon-dot"></span>Dungeons trigger bottle flips.</li>
+            <li><span class="dot portal-dot"></span>The portal wins the game with 3 keys.</li>
+          </ul>
+        </div>
+        <div class="hud-section status-orb">
+          <img src="assets/portal.png" alt="">
+          <span id="portalStatus">Portal sealed</span>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <dialog class="modal" id="rulesModal">
+    <div class="modal-shell">
+      <button class="close-btn" data-close-modal aria-label="Close">x</button>
+      <h2>Rules</h2>
+      <p>Roll two dice and move around the obsidian path. Collect 3 keys before reaching the portal. Zammer cards can help, hurt, or throw players into danger. Dungeon spaces require three successful bottle flips within six attempts to escape.</p>
+      <ul>
+        <li>Key spaces give one key if that key is still available.</li>
+        <li>Zammer spaces reveal a card with a magical effect.</li>
+        <li>Dungeon spaces start the bottle flip escape challenge: land 3 flips in 6 attempts or wait there until your next turn.</li>
+        <li>The first player with 3 keys who lands on the portal wins.</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <dialog class="modal online-modal" id="onlineModal">
+    <div class="modal-shell">
+      <button class="close-btn" data-close-modal aria-label="Close">x</button>
+      <h2>Play Online</h2>
+      <div id="onlineModalBody"><p class="online-loading">Loading...</p></div>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="settingsModal">
+    <div class="modal-shell">
+      <button class="close-btn" data-close-modal aria-label="Close">x</button>
+      <h2>Settings</h2>
+      <label class="setting-row">
+        <span>Players</span>
+        <select id="playerCount">
+          <option value="2">2 players</option>
+          <option value="3">3 players</option>
+          <option value="4" selected>4 players</option>
+        </select>
+      </label>
+      <label class="setting-row">
+        <span>Animation speed</span>
+        <input id="speedRange" type="range" min="180" max="520" step="20" value="300">
+      </label>
+      <button class="btn primary wide" id="applySettings">Apply Settings</button>
+
+      <h2 class="settings-subhead">Host &amp; Audio</h2>
+      <label class="setting-row toggle-row">
+        <span>Music</span>
+        <input id="musicToggle" type="checkbox">
+      </label>
+      <label class="setting-row">
+        <span>Music volume</span>
+        <input id="musicVolume" type="range" min="0" max="1" step="0.05" value="0.35">
+      </label>
+      <label class="setting-row toggle-row">
+        <span>Sound effects</span>
+        <input id="sfxToggle" type="checkbox">
+      </label>
+      <label class="setting-row">
+        <span>SFX volume</span>
+        <input id="sfxVolume" type="range" min="0" max="1" step="0.05" value="0.6">
+      </label>
+      <label class="setting-row toggle-row">
+        <span>Host voice</span>
+        <input id="voiceToggle" type="checkbox">
+      </label>
+      <label class="setting-row toggle-row">
+        <span>Host subtitles</span>
+        <input id="subtitleToggle" type="checkbox">
+      </label>
+      <label class="setting-row toggle-row">
+        <span>High contrast</span>
+        <input id="contrastToggle" type="checkbox">
+      </label>
+      <button class="btn ghost wide" id="fullscreenBtn">Toggle Fullscreen</button>
+    </div>
+  </dialog>
+
+  <dialog class="modal card-modal" id="cardModal">
+    <div class="modal-shell">
+      <h2>Zammer Card</h2>
+      <div class="card-stage">
+        <div class="zammer-card" id="zammerCard">
+          <div class="card-face card-back">
+            <img src="assets/zammer/ZAMMERCARDBACK.png" alt="Face-down Zammer card">
+          </div>
+          <div class="card-face card-front">
+            <img id="cardImage" class="card-art" src="assets/zammer/advantage-1.png" alt="">
+            <span id="cardTitle">Card</span>
+            <p id="cardText">Effect</p>
+          </div>
+        </div>
+      </div>
+      <button class="btn primary wide" id="cardContinue">Continue</button>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="targetModal">
+    <div class="modal-shell">
+      <h2 id="targetTitle">Choose Player</h2>
+      <p id="targetPrompt">Select a player.</p>
+      <label class="setting-row">
+        <span>Target</span>
+        <select id="targetSelect"></select>
+      </label>
+      <button class="btn primary wide" id="targetConfirm">Confirm</button>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="dungeonModal">
+    <div class="modal-shell">
+      <h2 id="dungeonTitle">Dungeon Challenge</h2>
+      <p id="dungeonText">Land three bottle flips within six attempts to escape the obsidian dungeon.</p>
+      <div class="bottle-arena">
+        <div class="bottle" id="bottle">Bottle</div>
+        <div class="flip-track" id="flipTrack"></div>
+      </div>
+      <button class="btn primary wide" id="flipBottleBtn">Flip Bottle</button>
+    </div>
+  </dialog>
+
+  <dialog class="modal result-modal" id="escapeModal">
+    <div class="modal-shell">
+      <h2 id="escapeTitle">PLAYER ESCAPED THE OBSIDIAN DIMENSION</h2>
+      <p id="escapeDetails">Player name | Token colour</p>
+      <div class="modal-actions">
+        <button class="btn primary" id="escapeNewGame">NEW GAME</button>
+        <button class="btn ghost" id="escapeHome">BACK TO HOME</button>
+        <button class="btn ghost" id="escapeContinue">CONTINUE PLAYING</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal result-modal" id="stuckModal">
+    <div class="modal-shell">
+      <h2>YOU ARE STUCK IN THE OBSIDIAN DIMENSION</h2>
+      <p id="stuckDetails">Player name | Token colour</p>
+      <div class="modal-actions">
+        <button class="btn primary" id="stuckNewGame">NEW GAME</button>
+        <button class="btn ghost" id="stuckHome">BACK TO HOME</button>
+      </div>
+    </div>
+  </dialog>
+
+  <section class="victory-screen" id="victoryScreen" aria-live="assertive">
+    <div class="victory-portal">
+      <img src="assets/portal.png" alt="">
+    </div>
+    <h1 id="victoryTitle">Player 1 escaped the Obsidian Dimension</h1>
+    <button class="btn primary" id="victoryRestart">Play Again</button>
+  </section>
+
+  <!-- Flip Mania modular systems — load before script.js so window.Flip exists -->
+  <script src="js/core/eventBus.js"></script>
+  <script src="js/core/config.js"></script>
+  <script src="js/host/dialoguePool.js"></script>
+  <script src="js/voice/voice.js"></script>
+  <script src="js/host/host.js"></script>
+  <script src="js/audio/audio.js"></script>
+  <script src="js/music/music.js"></script>
+  <script src="js/commentary/commentary.js"></script>
+  <script src="js/settings/settings.js"></script>
+  <script src="script.js"></script>
+
+  <!-- Flip Mania Online — separate service, loaded after script.js so
+       window.Flip.game (exposed at the bottom of script.js) already exists -->
+  <script src="js/online/config.js"></script>
+  <script src="js/online/apiClient.js"></script>
+  <script src="js/online/wsClient.js"></script>
+  <script src="js/online/gameSync.js"></script>
+  <script src="js/online/onlineUI.js"></script>
+</body>
+</html>
